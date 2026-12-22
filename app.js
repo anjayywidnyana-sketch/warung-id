@@ -1,8 +1,7 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
-
 const barangRoutes = require('./routes/barangroutes');
 
 const app = express();
@@ -22,7 +21,8 @@ app.get('/', (req, res) => {
 
 app.use((req, res) => {
     res.status(404).render('error', {
-        message: 'Halaman tidak ditemukan.'
+        title: 'Halaman Tidak Ditemukan',
+        message: 'Halaman yang kamu cari tidak tersedia.'
     });
 });
 

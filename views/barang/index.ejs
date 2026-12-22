@@ -1,33 +1,34 @@
-<%- include('../partials/header', { title: title }) %>
+﻿<%- include('../partials/header', { title: title }) %>
 
-<div class="page-header">
-    <div>
-        <p class="page-label">INVENTORY</p>
-        <h1>Data Barang</h1>
-        <p class="page-description">Kelola seluruh data barang Warung ID dengan mudah.</p>
-    </div>
-
-    <a href="/barang/tambah" class="btn btn-primary">
-        + Tambah Barang
-    </a>
-</div>
-
-<div class="content-card">
-    <div class="card-header">
+<section class="content">
+    <div class="page-header">
         <div>
-            <h2>Daftar Barang</h2>
-            <p>Total barang: <%= barang.length %></p>
+            <p class="page-label">INVENTORY</p>
+            <h1>Data Barang</h1>
+            <p class="page-description">Kelola seluruh data barang Warung ID dengan mudah.</p>
         </div>
+        <a href="/barang/tambah" class="btn btn-primary">＋ Tambah Barang</a>
     </div>
 
-    <% if (barang.length === 0) { %>
-        <div class="empty-state">
-            <h3>Belum ada data barang</h3>
-            <p>Silakan tambahkan barang baru untuk memulai.</p>
+    <% if (success) { %>
+        <div class="toast toast-success" id="successToast">
+            <%= success === 'tambah' ? 'Barang berhasil ditambahkan.' : success === 'edit' ? 'Data barang berhasil diperbarui.' : 'Barang berhasil dihapus.' %>
         </div>
-    <% } else { %>
+    <% } %>
+
+    <div class="content-card">
+        <div class="card-header">
+            <div>
+                <h2>Daftar Barang</h2>
+                <p id="resultCount">Total barang: <%= barang.length %></p>
+            </div>
+            <div class="search-box">
+                <input type="search" id="liveSearch" placeholder="Cari nama atau kategori barang...">
+            </div>
+        </div>
+
         <div class="table-wrapper">
-            <table>
+            <table id="barangTable">
                 <thead>
                     <tr>
                         <th>No</th>
@@ -40,40 +41,62 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-
                 <tbody>
                     <% barang.forEach((item, index) => { %>
-                        <tr>
-                            <td><%= index + 1 %></td>
-                            <td><strong><%= item.nama_barang %></strong></td>
-                            <td><%= item.kategori %></td>
-                            <td><%= item.deskripsi || '-' %></td>
-                            <td>Rp <%= Number(item.harga).toLocaleString('id-ID') %></td>
-                            <td><%= item.stok %></td>
-                            <td>
-                                <span class="status <%= item.status === 'Tersedia' ? 'available' : 'empty' %>">
-                                    <%= item.status %>
-                                </span>
-                            </td>
-                            <td>
-                                <div class="action-buttons">
-                                    <a href="/barang/edit/<%= item.id %>" class="btn-edit">
-                                        Edit
-                                    </a>
-
-                                    <form action="/barang/hapus/<%= item.id %>" method="POST" onsubmit="return confirm('Yakin ingin menghapus barang ini?')">
-                                        <button type="submit" class="btn-delete">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    <% }); %>
+                    <tr class="barang-row"
+                        data-search="<%= (item.nama_barang + ' ' + item.kategori + ' ' + (item.deskripsi || '')).toLowerCase() %>">
+                        <td><%= index + 1 %></td>
+                        <td><strong><%= item.nama_barang %></strong></td>
+                        <td><%= item.kategori %></td>
+                        <td><%= item.deskripsi || '-' %></td>
+                        <td>Rp <%= Number(item.harga).toLocaleString('id-ID') %></td>
+                        <td><%= item.stok %></td>
+                        <td>
+                            <span class="status <%= item.status === 'Tersedia' ? 'available' : 'empty' %>">
+                                <%= item.status %>
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="/barang/edit/<%= item.id %>" class="btn-edit">Edit</a>
+                                <button type="button"
+                                    class="btn-delete delete-trigger"
+                                    data-id="<%= item.id %>"
+                                    data-name="<%= item.nama_barang %>">
+                                    Hapus
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }) %>
+                    <tr id="noSearchResult" hidden>
+                        <td colspan="8" class="empty-state">Barang tidak ditemukan.</td>
+                    </tr>
                 </tbody>
             </table>
+
+            <% if (barang.length === 0) { %>
+                <div class="empty-state">
+                    <h3>Belum ada data barang</h3>
+                    <p>Silakan tambahkan barang baru untuk memulai.</p>
+                </div>
+            <% } %>
         </div>
-    <% } %>
+    </div>
+</section>
+
+<div class="modal-overlay" id="deleteModal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-icon">!</div>
+        <h2 id="modalTitle">Hapus Barang?</h2>
+        <p>Apakah kamu yakin ingin menghapus <strong id="deleteItemName"></strong>?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancelDelete">Batal</button>
+            <form id="deleteForm" method="POST">
+                <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+            </form>
+        </div>
+    </div>
 </div>
 
 <%- include('../partials/footer') %>
